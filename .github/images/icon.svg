@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="loop" x1="17" y1="63" x2="63" y2="17" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="60%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="76" height="76" rx="18" fill="url(#bg)" stroke="#334155" stroke-width="2"/>
+  <!-- Evolution loop: the harness, open where the gate sits -->
+  <circle cx="40" cy="40" r="23" stroke="#334155" stroke-width="5"/>
+  <path d="M 51.5 20.1 A 23 23 0 1 0 63 40" stroke="url(#loop)" stroke-width="5" stroke-linecap="round"/>
+  <!-- Revisions along the loop -->
+  <circle cx="20.1" cy="51.5" r="2" fill="#0F172A"/>
+  <circle cx="20.1" cy="28.5" r="2" fill="#0F172A"/>
+  <circle cx="40" cy="63" r="2" fill="#0F172A"/>
+  <!-- Current revision -->
+  <circle cx="63" cy="40" r="4.5" fill="#34D399"/>
+  <circle cx="63" cy="40" r="2" fill="#0F172A"/>
+  <!-- Locked kernel -->
+  <path d="M 34.5 38 V 33.5 A 5.5 5.5 0 0 1 45.5 33.5 V 38" stroke="#F8FAFC" stroke-width="3.2" stroke-linecap="round"/>
+  <rect x="30" y="37" width="20" height="15" rx="3.5" fill="#38BDF8"/>
+  <circle cx="40" cy="44.5" r="2.2" fill="#0F172A"/>
+</svg>

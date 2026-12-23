@@ -1,0 +1,30 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.9", "3.x"]
+        exclude:  # ubuntu-latest (26.04) has no Python 3.9 build
+          - os: ubuntu-latest
+            python: "3.9"
+        include:
+          - os: ubuntu-24.04
+            python: "3.9"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -B -m unittest discover -s dev/tests -v
+      - run: python -B dev/check_curriculum.py
+      - name: reference harness is in sync with the germ
+        run: python dev/make_reference.py && git diff --exit-code dev/reference
+      - name: Ctrl-C pass on a pseudo-terminal (P7; Windows stays manual)
+        if: runner.os != 'Windows'
+        run: python -u dev/p7_pty.py
+      - name: LOC budgets
+        run: python dev/loc.py

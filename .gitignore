@@ -1,0 +1,9 @@
+work/
+state/sessions/
+state/model.json
+state/kernel.lock
+__pycache__/
+*.pyc
+.claude/settings.local.json
+revs/.tmp*
+research/
