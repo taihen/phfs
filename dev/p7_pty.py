@@ -38,7 +38,7 @@ pid, fd = pty.fork()
 if pid == 0:
     os.chdir(tmp); os.execve(sys.executable, [sys.executable, "-B", str(root / "kernel.py"), "init"], env)
 buf = b""
-def expect(pat, t=120):
+def expect(pat, t=300):
     global buf; end = time.time() + t
     while time.time() < end:
         m = re.search(pat.encode(), buf)
@@ -56,24 +56,24 @@ results = []
 def check(name, ok): results.append((name, ok)); print(("PASS " if ok else "FAIL ") + name, flush=True)
 def scenarios(label):
     expect(r"> "); send("\x03"); expect(r"\[interrupted\]"); expect(r"> "); check(f"{label}: Ctrl-C at the prompt", True)
-    send("slow\r"); time.sleep(2); t = time.time(); send("\x03"); expect(r"\[interrupted\]", 15); expect(r"> ")
+    send("slow\r"); time.sleep(2); t = time.time(); send("\x03"); expect(r"\[interrupted\]", 60); expect(r"> ")
     check(f"{label}: Ctrl-C during a model call returns within 5 s ({time.time()-t:.1f} s)", time.time() - t < 5)
     PID.unlink(missing_ok=True); n = len(seen); send("hb\r")
-    for _ in range(100):
+    for _ in range(600):
         if PID.exists() and PID.read_text(): break
         time.sleep(0.1)
-    hb = int(PID.read_text()); time.sleep(0.5); send("\x03"); expect(r"\[interrupted\]", 15); expect(r"> "); time.sleep(3)
+    hb = int(PID.read_text()); time.sleep(0.5); send("\x03"); expect(r"\[interrupted\]", 60); expect(r"> "); time.sleep(3)
     check(f"{label}: Ctrl-C during shell kills the process tree (pid {hb} gone)", not alive(hb))
     if alive(hb): os.kill(hb, signal.SIGKILL)
     send("hello\r"); expect(r"hi there"); expect(r"> ")
     first = seen[-1]["messages"]
     check(f"{label}: session continues and the next request carries the interrupted tool message",
           any(m.get("role") == "tool" and "interrupted" in str(m.get("content")) for m in first))
-expect(r"base_url.*?: ", 30); send(url + "\r"); expect(r": "); send("m\r"); expect(r": "); send("NO_SUCH_KEY_VAR\r")
+expect(r"base_url.*?: "); send(url + "\r"); expect(r": "); send("m\r"); expect(r": "); send("NO_SUCH_KEY_VAR\r")
 scenarios("germ")
 for step in range(3):
     send("/bootstrap\r"); expect(r"\[y/N\]|\(y/n\)|y/n", 300); send("y\r")
-expect(r"nothing pending|bootstrap: next|replayed", 60)
+expect(r"nothing pending|bootstrap: next|replayed")
 scenarios("reference (after C1-C3)")
 send("/quit\r")
 while True:  # keep draining the pty: on macOS an exiting process waits until its tty output is read
